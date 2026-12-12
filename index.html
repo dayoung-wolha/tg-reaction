@@ -183,6 +183,7 @@
 
 <script src="./toss-kit.js"></script>
 <script src="./app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <script>
 /* 텔레그램 미니앱 초기화 — Telegram.WebApp 이 없으면(일반 브라우저) 아무 것도 하지 않습니다 */
 (function () {
@@ -240,12 +241,29 @@
   if (back && back.onClick) back.onClick(function () { if (!goBack()) { try { tg.close(); } catch (e) {} } });
 
   if (window.MutationObserver) {
-    var obs = new MutationObserver(paintBack);
+    var obs = new MutationObserver(function () {
+      paintBack();
+      if (visible(result)) showAd();
+    });
     [start, test, result, sheet].forEach(function (el) {
       if (el) obs.observe(el, { attributes: true, attributeFilter: ["hidden"] });
     });
   }
   paintBack();
+
+  /* ── AdsGram 광고 (텔레그램 안에서만) ──
+     노출 지점: 3라운드를 마치고 결과 화면이 처음 열릴 때 1회(전면광고).
+     SDK 가 없거나 광고가 없으면 조용히 넘어간다. */
+  var AD_BLOCK_ID = "int-65161";
+  var adFired = false;
+  function showAd() {
+    if (adFired) return;
+    adFired = true;
+    try {
+      if (!window.Adsgram) return;
+      window.Adsgram.init({ blockId: AD_BLOCK_ID }).show().catch(function () {});
+    } catch (e) {}
+  }
 })();
 </script>
 </body>
